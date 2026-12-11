@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fathima Safiya | Digital Marketing & Visual Design Portfolio</title>
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23050505'/%3E%3Crect x='4' y='4' width='92' height='92' rx='18' fill='none' stroke='%2300f3ff' stroke-width='6'/%3E%3Ctext x='50' y='66' font-family='Arial,sans-serif' font-size='48' font-weight='bold' fill='%2300f3ff' text-anchor='middle'%3EFS%3C/text%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --secondary: #0A1AFF;
+            --bg: #050505;
+            --text: #ffffff;
+            --muted: #b8c2cc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.hovered {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 243, 255, 0.2);
+            border-color: var(--secondary);
+        }
+
+        @media (hover: none), (pointer: coarse) {
+            body { cursor: auto; }
+            .cursor { display: none; }
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 10%;
+        }
+
+        h1 {
+            font-size: clamp(2.8rem, 6vw, 5rem);
+            line-height: 1.05;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        h2.section-title {
+            font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+            margin-bottom: 45px;
+        }
+
+        h3.category-title {
+            font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+            color: var(--primary);
+            margin: 50px 0 25px;
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+        }
+
+        p.subtitle {
+            font-size: clamp(1.05rem, 2vw, 1.4rem);
+            color: var(--muted);
+            max-width: 680px;
+            line-height: 1.5;
+            margin-bottom: 35px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 24px;
+            border-radius: 20px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 243, 255, 0.45);
+        }
+
+        .btn {
+            display: inline-block;
+            width: fit-content;
+            padding: 14px 34px;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.9rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: var(--bg);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.5);
+        }
+
+        .hero-btn {
+            opacity: 0;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .project-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    width: 100%;
+
+        }
+
+        /* Featured Case Study Card */
+        .featured-case {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            align-items: center;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            font-size: 0.78rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            color: var(--primary);
+        }
+
+        .case-details h3 {
+            font-size: 1.6rem;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .case-details p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            font-size: 0.98rem;
+        }
+
+        .case-list {
+            list-style: none;
+            margin-bottom: 22px;
+            color: #e2e8f0;
+            font-size: 0.93rem;
+            line-height: 1.7;
+        }
+
+        .case-list li::before {
+            content: "▹ ";
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .project-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .image-box {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            cursor: zoom-in;
+            background: #0d0d12;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+        .video-box {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            background: #000000;
+        }
+
+        .video-box video {
+            width: 100%;
+            height: auto;
+            max-height: 75vh;
+            display: block;
+            margin: 0 auto;
+            outline: none;
+        }
+        .project-card:hover .image-box img,
+        .featured-case:hover .image-box img {
+            transform: scale(1.03);
+        }
+
+        .project-card h4 {
+            color: var(--primary);
+            font-size: 1.15rem;
+            margin-top: 4px;
+        }
+
+        .project-card p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 4px; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.92);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 85vh;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+            object-fit: contain;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 38px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            section { padding: 60px 6%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor"></div>
+    <div id="canvas-container"></div>
+
+    <main>
+        <!-- HERO SECTION -->
+        <section id="home">
+            <h1 class="hero-text">Fathima<br>Safiya</h1>
+            <p class="subtitle hero-text">
+                Digital Marketing & Visual Design Portfolio | Meta Ads Strategy, Social Media Content & Brand Identity
+            </p>
+            <div class="btn-group">
+                <a href="#marketing" class="btn hero-text hero-btn">View Marketing Work</a>
+                <a href="#design" class="btn hero-text hero-btn">View Design Work</a>
+            </div>
+        </section>
+
+        <!-- DIGITAL MARKETING SECTION (Mulinma pennanna!) -->
+        <section id="marketing">
+            <h2 class="section-title">Selected Work</h2>
+
+            <h3 class="category-title">Digital Marketing & Paid Ads Strategy</h3>
+            <div class="card featured-case">
+                <div class="image-box">
+                    <!-- Oyage deck eke 1st slide eka ho Ads Manager preview image ekak me namin save karanna -->
+                    <img src="images/Tuxedo Preparations in a Grand Ballroom.png" alt="Suit and Tie by Raphael Meta Ads Strategy" class="zoomable">
+                </div>
+                <div class="case-details">
+                    <div class="tag-row">
+                        <span class="tag">Strategy Case Study</span>
+                        <span class="tag">Meta Ads Manager</span>
+                        <span class="tag">Google Keyword Planner</span>
+                    </div>
+                    <h3>Suit & Tie by Raphael — 12-Month Growth & Meta Ads Strategy</h3>
+                    <p>
+                        A full-funnel digital marketing strategy and campaign execution blueprint built for a Colombo-based bespoke tailoring brand targeting wedding grooms and corporate professionals.
+                    </p>
+                    <ul class="case-list">
+                        <li><strong>4-Phase Funnel Roadmap:</strong> Click-to-WhatsApp Lead Gen → 60-Day Retargeting → 1% Lookalike Scaling → Seasonal Bundles.</li>
+                        <li><strong>Meta Ads Manager Setup (Draft):</strong> Configured Colombo (+25 km) geo-targeting, Advantage+ audience signals, and AI creative hooks.</li>
+                        <li><strong>Search & KPI Forecasting:</strong> Keyword Planner volume research paired with a $450/month budget & lead-cost model.</li>
+                    </ul>
+                    <!-- PDF eka docs folder ekata daala hari Drive link eka hari mekata denna -->
+                    <a href="images/01_Meta_and_Google_Ads_Case_Study.pdf" target="_blank" class="btn">
+                        View Full Strategy Deck (PDF)
+                    </a>
+                </div>
+            </div>
+            <!-- VIDEO AD CREATIVES -->
+            <h3 class="category-title">Video Ad Creatives</h3>
+            <div class="project-grid">
+                <div class="card project-card">
+                    <div class="video-box">
+                        <video controls playsinline preload="metadata">
+                            <source src="images/Suit.mp4#t=0.1" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                    <h4>Promotional Video Ad</h4>
+                    <p>Short-form video creative designed to hook viewers in the first 3 seconds and drive inquiries.</p>
+                </div>
+            </div>
+            <!-- SOCIAL MEDIA & CAMPAIGN CREATIVES -->
+            <h3 id="design" class="category-title">Social Media Content & Digital Banners</h3>
+            <div class="project-grid">
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/9pi.png" alt="Social Media Post Design" class="zoomable">
+                    </div>
+                    <h4>Social Media Promotional Post</h4>
+                    <p>Scroll-stopping feed creative designed for high engagement and clear offer communication.</p>
+                </div>
+
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/16pie.jpg" alt="Social Media Kit" class="zoomable">
+                    </div>
+                    <h4>Social Media Content Kit</h4>
+                    <p>Cohesive multi-post visual layout tailored for consistent brand storytelling across feeds.</p>
+                </div>
+
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/14pi.png" alt="LinkedIn Banner Design" class="zoomable">
+                    </div>
+                    <h4>LinkedIn Brand Banner</h4>
+                    <p>Clean executive header banner built to strengthen profile positioning and trust.</p>
+                </div>
+            </div>
+
+            <!-- BRANDING & IDENTITY -->
+            <h3 class="category-title">Branding & Visual Identity</h3>
+            <div class="project-grid">
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/VANTAGE R@3x.png" alt="Vantage Logo Design" class="zoomable">
+                    </div>
+                    <h4>Vantage Logo Design</h4>
+                    <p>Minimalist primary brand mark designed for digital and print scalability.</p>
+                </div>
+
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/vantage perfrect-02.jpg" alt="Vantage Letterhead" class="zoomable">
+                    </div>
+                    <h4>Vantage Corporate Stationery</h4>
+                    <p>Brand letterhead layout matching corporate identity guidelines.</p>
+                </div>
+
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/vn colour code.jpg" alt="Vantage Color System" class="zoomable">
+                    </div>
+                    <h4>Brand Color Palette</h4>
+                    <p>Structured color specification system for consistent multi-channel visuals.</p>
+                </div>
+
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/20pi.png" alt="Print and Packaging Design" class="zoomable">
+                    </div>
+                    <h4>Print & Packaging Concept</h4>
+                    <p>Offline marketing collateral and packaging layout ready for production.</p>
+                </div>
+            </div>
+            <!-- CERTIFICATIONS -->
+            <h3 class="category-title">Certifications</h3>
+            <div class="project-grid">
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/Digital marketing.jpg" alt="Digital Marketing Certificate" class="zoomable">
+                    </div>
+                    <h4>Digital Marketing Certification</h4>
+                    <p>Completed practical training in Meta Ads, Google Ads, audience targeting, and campaign planning.</p>
+                </div>
+
+                <div class="card project-card">
+                    <div class="image-box">
+                        <img src="images/graphic design.jpg" alt="Graphic Design Certificate" class="zoomable">
+                    </div>
+                    <h4>Graphic Design Certification</h4>
+                    <p>Trained in brand identity, visual communication, social media creatives, and print layouts.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" style="min-height: 60vh;">
+            <h2 class="section-title" style="margin-bottom: 20px;">Let's Connect</h2>
+            <p style="font-size: 1.15rem; color: var(--muted); margin-bottom: 30px; max-width: 550px; line-height: 1.6;">
+                Looking for someone to handle social media content, ad creatives, and Meta/Google Ads campaigns? Let’s talk!
+            </p>
+            <div class="btn-group">
+    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=ramsheensafiya22@gmail.com&su=Project%20Inquiry" 
+       target="_blank" 
+       rel="noopener noreferrer" 
+       class="btn">
+       Email Me 
+    </a>
+</div>
+        </section>
+    </main>
+
+    <!-- IMAGE ZOOM MODAL -->
+    <div id="image-modal" class="modal">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modal-img" alt="Expanded preview">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        const cursor = document.querySelector('.cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('a, .card, .image-box').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+        });
+
+        // Three.js Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 10;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.006,
+            color: 0x00f3ff,
+            transparent: true,
+            opacity: 0.75
+        });
+        const particlesMesh = new THREE.Points(particlesGeometry, material);
+        scene.add(particlesMesh);
+
+        const geoGeometry = new THREE.IcosahedronGeometry(1.6, 1);
+        const geoMaterial = new THREE.MeshBasicMaterial({
+            color: 0x1A3CFF,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.2
+        });
+        const geoMesh = new THREE.Mesh(geoGeometry, geoMaterial);
+        scene.add(geoMesh);
+        camera.position.z = 3;
+
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            geoMesh.rotation.y += 0.004;
+            geoMesh.rotation.x += 0.002;
+            particlesMesh.rotation.y = mouseY * 0.4;
+            particlesMesh.rotation.x = mouseX * 0.4;
+            geoMesh.position.x += (mouseX * 0.5 - geoMesh.position.x) * 0.05;
+            geoMesh.position.y += (-mouseY * 0.5 - geoMesh.position.y) * 0.05;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.to('.hero-text', {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            stagger: 0.15,
+            ease: "power4.out"
+        });
+
+        gsap.utils.toArray('.card').forEach((card) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 90%",
+                    toggleActions: "play none none none"
+                },
+                y: 35,
+                opacity: 0,
+                duration: 0.65,
+                ease: "power2.out"
+            });
+        });
+
+        // Click any image to zoom
+        const modal = document.getElementById('image-modal');
+        const modalImg = document.getElementById('modal-img');
+        const closeBtn = document.querySelector('.close-modal');
+
+        document.querySelectorAll('.zoomable').forEach(img => {
+            img.addEventListener('click', () => {
+                modal.style.display = 'flex';
+                modalImg.src = img.src;
+            });
+        });
+
+        closeBtn.onclick = () => modal.style.display = 'none';
+        modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+    </script>
+</body>
+</html>
